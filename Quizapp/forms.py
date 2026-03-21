@@ -48,7 +48,12 @@ class UnifiedSignUpForm(UserCreationForm):
 class QuizForm(forms.ModelForm):
     class Meta:
         model = Quiz
-        fields = ['title', 'description']
+        fields = ['title', 'subject', 'description']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-gray-800 font-semibold'}),
+            'subject': forms.Select(attrs={'class': 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white text-gray-800 font-semibold'}),
+            'description': forms.Textarea(attrs={'class': 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-gray-800', 'rows': 4}),
+        }
 
 class QuestionForm(forms.ModelForm):
     class Meta:

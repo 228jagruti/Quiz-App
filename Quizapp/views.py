@@ -146,20 +146,36 @@ def add_questions(request, quiz_id):
 def assign_quiz(request, quiz_id):
     quiz = get_object_or_404(Quiz, id=quiz_id, created_by=request.user)
     students = get_staff_students(request.user)
+    
+    allowed_access = StaffClassAccess.objects.filter(staff=request.user)
+    class_options = []
+    for access in allowed_access:
+        class_options.append({
+            'value': f"{access.class_name}_{access.division}",
+            'label': f"Class {access.class_name} - Div {access.division}"
+        })
+        
     if request.method == 'POST':
-        student_id = request.POST.get('student_id')
-        student = get_object_or_404(CustomUser, id=student_id, role='STUDENT', id__in=students)
-        Assignment.objects.get_or_create(quiz=quiz, student=student)
-        messages.success(request, f'Assigned to {student.username}')
+        selected_class = request.POST.get('class_division')
+        if selected_class:
+            parts = selected_class.split('_')
+            if len(parts) == 2:
+                cls_name, div_name = parts
+                prefix = f"stud{cls_name}{div_name}"
+                target_students = students.filter(username__startswith=prefix)
+                count = 0
+                for st in target_students:
+                    obj, created = Assignment.objects.get_or_create(quiz=quiz, student=st)
+                    if created:
+                        count += 1
+                messages.success(request, f'Successfully assigned quiz to {count} students in Class {cls_name} Div {div_name}.')
         return redirect('assign_quiz', quiz_id=quiz.id)
     
-    assignments = Assignment.objects.filter(quiz=quiz, student__in=students)
-    assigned_student_ids = assignments.values_list('student_id', flat=True)
-    unassigned_students = students.exclude(id__in=assigned_student_ids)
+    assignments = Assignment.objects.filter(quiz=quiz, student__in=students).order_by('-assigned_at')
 
     return render(request, 'admin_d/assign_quiz.html', {
         'quiz': quiz,
-        'unassigned_students': unassigned_students,
+        'class_options': class_options,
         'assignments': assignments
     })
 

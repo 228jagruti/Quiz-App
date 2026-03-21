@@ -19,7 +19,20 @@ class CustomUser(AbstractUser):
         return self.role == 'PRINCIPAL'
 
 class Quiz(models.Model):
+    SUBJECT_CHOICES = [
+        ('aptitude', 'Aptitude & Logical Reasoning'),
+        ('mathematics', 'Mathematics'),
+        ('science', 'Science'),
+        ('english', 'English & Verbal Ability'),
+        ('computer_science', 'Computer Science & IT'),
+        ('general_knowledge', 'General Knowledge'),
+        ('history', 'History'),
+        ('geography', 'Geography'),
+        ('economics', 'Economics'),
+        ('other', 'Other'),
+    ]
     title = models.CharField(max_length=200)
+    subject = models.CharField(max_length=50, choices=SUBJECT_CHOICES, default='other')
     description = models.TextField(blank=True)
     created_by = models.ForeignKey(CustomUser, on_delete=models.CASCADE, limit_choices_to={'role': 'ADMIN'}, related_name='created_quizzes')
     created_at = models.DateTimeField(auto_now_add=True)
