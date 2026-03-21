@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Quizzes | Quizify{% endblock %}
+{% block header %}Your Quizzes{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
+        <h3 class="text-xl font-bold text-gray-800">Manage Quizzes</h3>
+        <a href="{% url 'create_quiz' %}" class="bg-primary hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md shadow-primary/30 transition-transform transform hover:-translate-y-0.5">+ New Quiz</a>
+    </div>
+
+    {% if quizzes %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for quiz in quizzes %}
+        <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-shadow relative overflow-hidden group">
+            <div class="absolute top-0 left-0 w-1.5 h-full bg-primary transform origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-300"></div>
+            <h4 class="text-lg font-bold text-gray-800 mb-2 truncate">{{ quiz.title }}</h4>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2 h-10">{{ quiz.description }}</p>
+            <div class="flex items-center justify-between text-sm text-gray-400 mb-5">
+                <span>{{ quiz.questions.count }} Questions</span>
+                <span>{{ quiz.created_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="flex flex-col space-y-2">
+                <a href="{% url 'add_questions' quiz.id %}" class="w-full text-center bg-indigo-50 hover:bg-indigo-100 text-primary font-semibold py-2 rounded-lg transition-colors">Manage Questions</a>
+                <a href="{% url 'assign_quiz' quiz.id %}" class="w-full text-center bg-green-50 hover:bg-green-100 text-green-700 font-semibold py-2 rounded-lg transition-colors">Assign to Students</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 border-dashed mt-8">
+        <h4 class="text-lg font-semibold text-gray-700">No quizzes found</h4>
+        <p class="text-gray-500 mt-1 mb-6">You haven't created any quizzes yet.</p>
+        <a href="{% url 'create_quiz' %}" class="text-primary font-bold hover:underline">Create your first quiz &rarr;</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

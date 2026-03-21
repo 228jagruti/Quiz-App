@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quizify App{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#10b981',
+                        accent: '#f59e0b',
+                        dark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* To make forms look pretty */
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            margin-top: 0.25rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-gray-800 font-sans antialiased min-h-screen flex">
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <aside class="w-64 bg-dark text-gray-300 flex flex-col min-h-screen shadow-2xl z-20 sticky top-0 h-screen">
+        <div class="h-20 flex items-center px-6 font-bold text-2xl tracking-wide border-b border-gray-800 text-white">
+            <span class="text-primary mr-1 text-3xl font-black">Q</span>uizify
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2">
+            {% if user.role == "ADMIN" %}
+            <a href="{% url 'admin_dashboard' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Dashboard</a>
+            <a href="{% url 'admin_quizzes' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Quizzes</a>
+            <a href="{% url 'student_data' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Student
+                Data</a>
+            <a href="{% url 'admin_students' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Student
+                Information</a>
+            {% elif user.role == "PRINCIPAL" %}
+            <a href="{% url 'principal_dashboard' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Dashboard</a>
+            <a href="{% url 'principal_students' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Students</a>
+            <a href="{% url 'principal_staff' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Staff
+                Management</a>
+            {% else %}
+            <a href="{% url 'student_dashboard' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Dashboard</a>
+            <a href="{% url 'student_quizzes' %}"
+                class="block px-4 py-3 rounded-xl hover:bg-gray-800 hover:text-white transition-all font-medium">Assigned
+                Quizzes</a>
+            {% endif %}
+        </nav>
+        <div class="p-6 border-t border-gray-800 bg-gray-900/50">
+            <div class="mb-4 text-sm">Logged in as: <br>
+                <strong class="text-white text-lg tracking-wide">
+                    {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
+                </strong>
+            </div>
+            <a href="{% url 'logout' %}"
+                class="block w-full text-center px-4 py-2.5 bg-red-600 hover:bg-red-500 rounded-xl transition-all text-white font-medium shadow-lg shadow-red-500/30">Logout</a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main
+        class="flex-1 flex flex-col min-h-screen w-full relative {% if not user.is_authenticated %}items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-100{% endif %}">
+        {% if user.is_authenticated %}
+        <header
+            class="h-20 bg-white/80 backdrop-blur-md shadow-sm flex items-center justify-between px-8 z-10 sticky top-0">
+            <h2 class="text-2xl font-bold tracking-tight text-gray-800">{% block header %}Dashboard{% endblock %}</h2>
+            <div class="flex items-center space-x-4">
+                <span
+                    class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-bold border border-indigo-200 uppercase tracking-wider">
+                    {{ user.role }}
+                </span>
+            </div>
+        </header>
+        {% endif %}
+
+        <div
+            class="{% if user.is_authenticated %}p-8 flex-1 overflow-y-auto fade-in{% else %}w-full max-w-md p-6{% endif %}">
+            {% if messages %}
+            <div class="mb-8 space-y-3 relative z-50">
+                {% for message in messages %}
+                <div
+                    class="p-4 rounded-xl text-white shadow-xl flex items-center gap-3 backdrop-blur-sm {% if message.tags == 'error' %}bg-red-500/90{% else %}bg-green-500/90{% endif %}">
+                    <span class="font-medium">{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</body>
+
+</html>

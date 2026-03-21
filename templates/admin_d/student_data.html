@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Student Data | Quizify{% endblock %}
+{% block header %}Student Performance Data{% endblock %}
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <h3 class="text-lg font-bold text-gray-800">All Quiz Attempts</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                    <th class="py-4 px-6 font-semibold">Student Name</th>
+                    <th class="py-4 px-6 font-semibold">Student (Roll No)</th>
+                    <th class="py-4 px-6 font-semibold">Quiz Title</th>
+                    <th class="py-4 px-6 font-semibold">Score</th>
+                    <th class="py-4 px-6 font-semibold">Max Points</th>
+                    <th class="py-4 px-6 font-semibold">Date Completed</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for attempt in attempts %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="py-4 px-6 font-bold text-gray-800">
+                        {{ attempt.assignment.student.first_name|default:"-" }}
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-gray-800">{{ attempt.assignment.student.username }}</div>
+                        <div class="text-xs text-gray-500">{{ attempt.assignment.student.email }}</div>
+                    </td>
+                    <td class="py-4 px-6 font-medium text-gray-700">{{ attempt.assignment.quiz.title }}</td>
+                    <td class="py-4 px-6">
+                        <span class="px-3 py-1 rounded-full text-sm font-bold shadow-sm 
+                            {% if attempt.score >= attempt.assignment.quiz.questions.count|add:'-1' %} bg-green-100 text-green-800 
+                            {% elif attempt.score >= attempt.assignment.quiz.questions.count|add:'-2' %} bg-yellow-100 text-yellow-800 
+                            {% else %} bg-red-100 text-red-800 {% endif %}">
+                            {{ attempt.score }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6 text-gray-600 font-medium">{{ attempt.assignment.quiz.questions.count }}</td>
+                    <td class="py-4 px-6 text-gray-500 text-sm">{{ attempt.completed_at|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="py-12 text-center text-gray-500">No student attempts recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

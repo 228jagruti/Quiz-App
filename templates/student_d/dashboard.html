@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Quizify{% endblock %}
+{% block header %}Performance Overview{% endblock %}
+{% block content %}
+<div class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 mb-6 flex flex-col items-center">
+    <div class="w-full flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">My Progress Graph</h3>
+    </div>
+    <div class="relative w-full h-96">
+        <canvas id="performanceChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    
+    const labels = [
+        {% for attempt in attempts %}
+            "{{ attempt.assignment.quiz.title|truncatechars:15|escapejs }}",
+        {% endfor %}
+    ];
+    
+    const dataPoints = [
+        {% for attempt in attempts %}
+            {% if attempt.assignment.quiz.questions.count > 0 %}
+                Math.round(({{ attempt.score }} / {{ attempt.assignment.quiz.questions.count }}) * 100),
+            {% else %}
+                0,
+            {% endif %}
+        {% endfor %}
+    ];
+
+    if (labels.length === 0) {
+        ctx.font = "bold 18px Inter, sans-serif";
+        ctx.fillStyle = "#9ca3af";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Complete some quizzes to see your progress graph!", ctx.canvas.width / 2, ctx.canvas.height / 2);
+    } else {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Score Percentage (%)',
+                    data: dataPoints,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderWidth: 4,
+                    pointBackgroundColor: '#059669',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: 'Percentage (%)', font: { weight: 'bold' } },
+                        grid: { borderDash: [5, 5] }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                        padding: 12,
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 14 },
+                        callbacks: {
+                            label: function(context) {
+                                return `Score: ${context.parsed.y}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

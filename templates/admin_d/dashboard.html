@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | Quizify{% endblock %}
+{% block header %}Overview & Analytics{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <!-- Top Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-semibold text-gray-500 uppercase tracking-widest">Total Quizzes</p>
+                <p class="text-4xl font-black text-gray-800 mt-1">{{ total_quizzes }}</p>
+            </div>
+            <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-xl font-bold">Q</div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-semibold text-gray-500 uppercase tracking-widest">Students</p>
+                <p class="text-4xl font-black text-gray-800 mt-1">{{ total_students }}</p>
+            </div>
+            <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xl font-bold">S</div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between">
+            <div>
+                <p class="text-sm font-semibold text-gray-500 uppercase tracking-widest">Global Attempts</p>
+                <p class="text-4xl font-black text-gray-800 mt-1">{{ total_attempts }}</p>
+            </div>
+            <div class="w-14 h-14 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-xl font-bold">A</div>
+        </div>
+    </div>
+
+    <!-- Graph Section -->
+    <div class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 mb-8">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">Average Scores per Quiz</h3>
+        <div class="relative h-80 w-full">
+            <canvas id="adminChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('adminChart').getContext('2d');
+    
+    const labels = [
+        {% for data in quizzes_data %}
+            "{{ data.title|escapejs }}",
+        {% endfor %}
+    ];
+    
+    const dataPoints = [
+        {% for data in quizzes_data %}
+            {{ data.avg_percentage }},
+        {% endfor %}
+    ];
+
+    if (labels.length === 0) {
+        ctx.font = "bold 16px Inter, sans-serif";
+        ctx.fillStyle = "#9ca3af";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Create quizzes and have students take them to see analytics here.", ctx.canvas.width / 2, ctx.canvas.height / 2);
+    } else {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Average Score (%)',
+                    data: dataPoints,
+                    backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                    borderColor: '#4f46e5',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: 'Percentage (%)', font: { weight: 'bold' } }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return `Avg Score: ${context.parsed.y}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

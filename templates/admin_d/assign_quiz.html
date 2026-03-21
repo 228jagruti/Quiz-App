@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Assign Quiz | Quizify{% endblock %}
+{% block header %}Assign: {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+        <h3 class="text-xl font-bold text-gray-800 border-b pb-3 mb-4">Assign to Student</h3>
+        {% if unassigned_students %}
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Select Student</label>
+                <select name="student_id" required class="w-full">
+                    <option value="" disabled selected>-- Choose Student (Roll No) --</option>
+                    {% for student in unassigned_students %}
+                        <option value="{{ student.id }}">{{ student.username }} - {{ student.email }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="w-full py-3 bg-primary hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg transition-all mt-4">Assign Quiz</button>
+        </form>
+        {% else %}
+        <div class="p-4 bg-green-50 text-green-800 rounded-xl border border-green-200">
+            All students have already been assigned to this quiz!
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+        <h3 class="text-xl font-bold text-gray-800 border-b pb-3 mb-4">Currently Assigned ({{ assignments.count }})</h3>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+            {% for assignment in assignments %}
+            <div class="p-3 bg-gray-50 border border-gray-100 rounded-lg flex items-center justify-between">
+                <div class="font-medium text-gray-800 flex items-center space-x-2">
+                    <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold">{{ assignment.student.username|slice:":2"|upper }}</span>
+                    <span>{{ assignment.student.username }}</span>
+                </div>
+                <span class="text-xs text-gray-500">{{ assignment.assigned_at|date:"M d, Y" }}</span>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 text-sm">No students assigned yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
